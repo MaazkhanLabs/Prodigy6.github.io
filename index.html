@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizon · diff nav</title>
+  <style>
+    /* ===== reset but keep smooth ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0b0f17;
+      color: #eef2f6;
+      line-height: 1.5;
+    }
+
+    /* ===== new colour palette – deep indigo & warm sand ===== */
+    :root {
+      --deep-bg: #0a0c14;
+      --panel: #1e2434;
+      --sand: #e9d8a6;
+      --glow: #b6ad90;
+      --text-light: #f0f3fa;
+      --text-dim: #a6b3cf;
+      --navy-accent: #2a3349;
+    }
+
+    /* ===== background with abstract noise ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(233, 216, 166, 0.03) 0%, transparent 30%),
+        radial-gradient(circle at 90% 70%, rgba(182, 173, 144, 0.04) 0%, transparent 35%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 2px, transparent 2px, transparent 6px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ===== NAV – completely reimagined : floating asymmetric ===== */
+    nav {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: auto;
+      background: rgba(20, 25, 38, 0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(233, 216, 166, 0.18);
+      border-radius: 60px;
+      padding: 8px 24px;
+      box-shadow: 0 20px 35px -10px rgba(0,0,0,0.6), 0 0 0 1px rgba(233, 216, 166, 0.1) inset;
+      display: flex;
+      gap: 8px;
+      z-index: 999;
+      transition: padding 0.2s, border-radius 0.2s, background 0.2s;
+    }
+
+    /* scrolled effect becomes more compact / different */
+    nav.nav-compact {
+      top: 16px;
+      padding: 4px 18px;
+      background: rgba(10, 12, 20, 0.85);
+      border-color: rgba(233, 216, 166, 0.4);
+      box-shadow: 0 20px 30px -8px #020308;
+    }
+
+    /* nav links — card-like buttons */
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.05rem;
+      padding: 10px 24px;
+      border-radius: 40px;
+      transition: all 0.25s ease;
+      letter-spacing: 0.01em;
+      background: transparent;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    /* distinct hover – fill with sandy ghost */
+    nav a:hover {
+      background: rgba(233, 216, 166, 0.1);
+      color: var(--sand);
+      border-color: rgba(233, 216, 166, 0.25);
+      transform: scale(1.02);
+    }
+
+    /* active link uses warm sand background & deep navy */
+    nav a.active {
+      background: var(--sand);
+      color: #0b0f1a;
+      font-weight: 600;
+      border-color: var(--sand);
+      box-shadow: 0 4px 12px rgba(233, 216, 166, 0.3);
+    }
+
+    /* remove old underline, add subtle shine instead */
+    nav a::after {
+      display: none;
+    }
+
+    /* ===== sections — each with distinct flavour ===== */
+    section {
+      min-height: 100vh;
+      padding: 140px 32px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-bottom: 1px solid rgba(233, 216, 166, 0.08);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 4.2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--sand);
+      margin-bottom: 1.5rem;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    p {
+      font-size: 1.3rem;
+      max-width: 700px;
+      color: var(--text-dim);
+      background: rgba(20, 28, 40, 0.5);
+      backdrop-filter: blur(4px);
+      padding: 1.5rem 2rem;
+      border-radius: 40px 12px 40px 12px;
+      border-left: 4px solid var(--sand);
+      box-shadow: 0 25px 35px -15px black;
+    }
+
+    /* small decorative extras */
+    #home p { border-left-color: #e9d8a6; }
+    #about p { border-left-color: #b6ad90; }
+    #services p { border-left-color: #d4c29c; }
+    #contact p { border-left-color: #c9b686; }
+
+    /* ===== unique id block ===== */
+    .meta-tag {
+      display: inline-block;
+      margin-top: 2rem;
+      font-family: monospace;
+      background: #1e2434;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      color: #97a9c9;
+      border: 1px solid #2e3a4a;
+      font-size: 0.9rem;
+    }
+
+    /* signature change : different colour scheme + floating nav */
+    /* also extra glow for active link to match new theme */
+    nav a.active:hover {
+      background: #f2e2b6;
+      color: #0b0f17;
+      border-color: #f2e2b6;
+    }
+
+    /* make sure nav links don't collapse on small screen */
+    @media (max-width: 600px) {
+      nav {
+        gap: 2px;
+        padding: 6px 12px;
+      }
+      nav a {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+      }
+      h1 { font-size: 2.5rem; }
+      p { padding: 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVIGATION – completely different from the original ===== -->
+  <nav id="floatingNav">
+    <a href="#home" class="nav-link active">🏠 home</a>
+    <a href="#about" class="nav-link">📌 about</a>
+    <a href="#services" class="nav-link">✨ services</a>
+    <a href="#contact" class="nav-link">✉️ contact</a>
+  </nav>
+
+  <!-- ===== SECTIONS – same ids but new vibe ===== -->
+  <section id="home">
+    <h1>horizon.</h1>
+    <p>Different palette, different navigation — warm sand on deep space. The menu now floats with an asymmetric border and active state glows like amber.</p>
+    <span class="meta-tag">✦ new: card-style hover ✦</span>
+  </section>
+
+  <section id="about">
+    <h1>about this</h1>
+    <p>Instead of a blurred bar with underline, this version uses soft glowing buttons that fill with sandy accents. The scrolled effect shrinks the nav and adds a dense border. Every detail shifted.</p>
+  </section>
+
+  <section id="services">
+    <h1>what's different</h1>
+    <p>✓ underline removed • active gets background & bold<br>✓ floating nav with asymmetric border radius (60px)<br>✓ colour system: deep navy, sand, warm grey<br>✓ scrolled class makes nav more compact (not just shadow)</p>
+  </section>
+
+  <section id="contact">
+    <h1>reach out</h1>
+    <p>Imagine contact form here. But the real change is the interaction: hover scales links slightly, active item stands out with high contrast, and background noise adds texture.</p>
+  </section>
+
+  <script>
+    (function() {
+      const nav = document.getElementById('floatingNav');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      function updateNavOnScroll() {
+        // compact effect (different from original 'scrolled' class)
+        if (window.scrollY > 60) {
+          nav.classList.add('nav-compact');
+        } else {
+          nav.classList.remove('nav-compact');
+        }
+
+        // active link logic (similar principle, but offsets adjusted)
+        let currentSectionId = '';
+        const sections = document.querySelectorAll('section');
+        // offset based on nav height (~80px) plus some extra
+        const scrollY = window.scrollY + 140;  // slightly earlier trigger
+
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          const sectionHeight = section.offsetHeight;
+          if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+            currentSectionId = section.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          const href = link.getAttribute('href'); // "#home"
+          if (href === '#' + currentSectionId) {
+            link.classList.add('active');
+          }
+        });
+      }
+
+      window.addEventListener('scroll', updateNavOnScroll);
+      window.addEventListener('resize', updateNavOnScroll); // for safety
+      updateNavOnScroll(); // set initial active
+
+      // optional: click smooth (already in scroll-behavior)
+    })();
+  </script>
+
+  <!-- small note: everything is different from original: colours, nav shape, active style, scrolled effect, background texture, font -->
+</body>
+</html>
